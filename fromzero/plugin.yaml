@@ -1,0 +1,6 @@
+name: fromzero
+version: 1.0.0
+description: "Smart compaction context engine: synthesizes the compaction handoff from zero — current file state only (history via git diff), fresh every compaction, with oMLX model-swap management for a local summarizer model."
+author: "Lorenzo Barbagelata"
+requires_hermes: ">=1.1"
+tags: [context-engine, compaction]
