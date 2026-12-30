@@ -19,9 +19,21 @@ Instead of Hermes' built-in template (fixed sections, updated incrementally on e
 
 Activation: set `context.engine: fromzero` in `config.yaml` (or `hermes config set context.engine fromzero`). Settings live under `plugins.entries.fromzero.settings`. Full details in [`fromzero/README.md`](fromzero/README.md).
 
+## afk-delegation
+
+Never ask, decide, and report at the end — for when Lorenzo is away.
+
+With AFK on (`/afk`), a `clarify` call is never shown: the plugin blocks it, answers with the **recommended decision** (the first option the model would have listed), records it, and tells the model to keep working. The model ends its reply with an **"AFK decisions"** section listing every decision it made, so nothing is lost to silence.
+
+- **Wired into the harness.** Same conversation keying as hermes-harness: a subagent shares its parent's state, a compaction keeps the conversation (the standing note is re-sent after one). `/afk` sits beside `/mode` and `/role`.
+- **Hard block, not a rewrite.** `pre_tool_call` blocks `clarify` and returns the decision as the tool result; an open question with no choices tells the model to take the safest reversible option and say which.
+- **Reminder until reported.** `pre_llm_call` injects the standing note once per conversation and reminds the model of unreported decisions each turn; `post_llm_call` sees the "AFK decisions" section and stops the reminder.
+- **Safety kept.** It does not bypass the approval gate for dangerous commands — AFK is about questions and decisions, not waving through destructive actions.
+
+Activation: `/afk` toggles it for the conversation (`/afk on|off|status`). Set `plugins.entries.afk-delegation.settings.default_on: true` for a profile that runs unattended. Full details in [`afk-delegation/README.md`](afk-delegation/README.md).
+
 ## To be built
 
 Plugins Lorenzo asked for that do not exist yet:
 
-- **afk-delegation** — when active, the model never asks questions: it sticks to the recommended decision (the first option it would have listed), keeps working without interrupting, and reports every decision it made at the end of its reply instead. Wired into the hermes-harness conversation model (same session/compaction/subagent keying, `/afk` beside `/mode` and `/role`).
 - **vault-sync-monitor** — prevents a session from ending until the vault is updated: before the final reply it checks that everything worth keeping reached the vault through `vaultctl` (always `--as Hermes`, briefing with `vaultctl brief --as Hermes` first), and nudges the model to write what is missing.
