@@ -18,3 +18,10 @@ Instead of Hermes' built-in template (fixed sections, updated incrementally on e
 - **Fail-safe.** Any failure returns the message list unchanged; the host keeps the old history.
 
 Activation: set `context.engine: fromzero` in `config.yaml` (or `hermes config set context.engine fromzero`). Settings live under `plugins.entries.fromzero.settings`. Full details in [`fromzero/README.md`](fromzero/README.md).
+
+## To be built
+
+Plugins Lorenzo asked for that do not exist yet:
+
+- **afk-delegation** — when active, the model never asks questions: it sticks to the recommended decision (the first option it would have listed), keeps working without interrupting, and reports every decision it made at the end of its reply instead. Wired into the hermes-harness conversation model (same session/compaction/subagent keying, `/afk` beside `/mode` and `/role`).
+- **vault-sync-monitor** — prevents a session from ending until the vault is updated: before the final reply it checks that everything worth keeping reached the vault through `vaultctl` (always `--as Hermes`, briefing with `vaultctl brief --as Hermes` first), and nudges the model to write what is missing.
