@@ -36,4 +36,5 @@ Activation: `/afk` toggles it for the conversation (`/afk on|off|status`). Set `
 
 Plugins Lorenzo asked for that do not exist yet:
 
+- **loop-breaker** — steers the model when it loops: after the host's repetition cut, inject a tailored steer and retry automatically, instead of leaving the user to resend by hand. Doability study (three buildable layers, verified against Hermes 1.0.6 source and the Dec 31 incident logs): [`loop-breaker/DOABILITY.md`](loop-breaker/DOABILITY.md).
 - **vault-sync-monitor** — prevents a session from ending until the vault is updated: before the final reply it checks that everything worth keeping reached the vault through `vaultctl` (always `--as Hermes`, briefing with `vaultctl brief --as Hermes` first), and nudges the model to write what is missing.
