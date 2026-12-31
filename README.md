@@ -32,9 +32,21 @@ With AFK on (`/afk`), a `clarify` call is never shown: the plugin blocks it, ans
 
 Activation: `/afk` toggles it for the conversation (`/afk on|off|status`). Set `plugins.entries.afk-delegation.settings.default_on: true` for a profile that runs unattended. Full details in [`afk-delegation/README.md`](afk-delegation/README.md).
 
+## loop-breaker
+
+When a turn dies on a repetition cut, the model retries on its own — no manual resend.
+
+Hermes detects repetition loops mid-stream and cuts them, but the turn then dies and the user has to resend by hand. `loop-breaker` injects a tailored steer after the cut ("the reply degenerated and was discarded — don't narrate, make the tool call now") and lets the model retry.
+
+- **Trigger.** `on_session_end` with `failed=True` + `turn_exit_reason="truncated"` (the repetition cut's stamp), disambiguated by an observe-only `on_stream_delta` watcher (the Dec 31 loop shape: cycling short lines) or the zero-tool fallback.
+- **Safety.** Max 2 steers per session then it gives up; never on a user interrupt; injection refusals count toward the cap; the looped text is never in the retry's context (the host discards it), so a steer cannot re-seed the loop.
+- **Defers to keep-going.** When keep-going is armed for the session, its FAILED nudge covers the turn with plan context — loop-breaker stands down.
+- **On by default** — it's a safety net, and it works in bare sessions with no plan armed. `/loopbreaker on|off|status` per session.
+
+Activation: installed and enabled for the `code` profile (`plugins.entries.loop-breaker.allow_gateway_injection: true`); takes effect on the next Hermes restart. Doability study: [`loop-breaker/DOABILITY.md`](loop-breaker/DOABILITY.md); implementation plan: [`loop-breaker/PLAN.md`](loop-breaker/PLAN.md).
+
 ## To be built
 
 Plugins Lorenzo asked for that do not exist yet:
 
-- **loop-breaker** — steers the model when it loops: after the host's repetition cut, inject a tailored steer and retry automatically, instead of leaving the user to resend by hand. Doability study (three buildable layers, verified against Hermes 1.0.6 source and the Dec 31 incident logs): [`loop-breaker/DOABILITY.md`](loop-breaker/DOABILITY.md). Implementation plan: [`loop-breaker/PLAN.md`](loop-breaker/PLAN.md).
 - **vault-sync-monitor** — prevents a session from ending until the vault is updated: before the final reply it checks that everything worth keeping reached the vault through `vaultctl` (always `--as Hermes`, briefing with `vaultctl brief --as Hermes` first), and nudges the model to write what is missing.
