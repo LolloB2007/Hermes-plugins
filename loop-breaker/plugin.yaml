@@ -1,0 +1,15 @@
+name: loop-breaker
+version: 0.1.0
+description: >
+  When a turn dies on a repetition cut, steers the model back on its own: injects a
+  tailored message ("the reply degenerated and was discarded — act now, don't narrate")
+  and lets it retry, instead of leaving the user to resend by hand. Watches stream
+  deltas to confirm the loop shape; defers to keep-going when it is armed for the
+  session. Off only when you turn it off.
+author: Lorenzo Barbagelata (built with Hermes)
+requires_hermes: ">=1.1.0"
+tags: [reliability, autonomy]
+provides_tools: []
+provides_hooks:
+  - on_session_end
+  - on_stream_delta
